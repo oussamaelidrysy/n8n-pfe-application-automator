@@ -1,0 +1,322 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e744587b-8e27-455b-88d3-98539adda20a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/path/to/your/.n8n-files/real_pfe_applications.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "bdf2f81c-bc38-4294-b64a-56ba017b5ebc",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "34b0134c-d871-4f31-ae04-ffc9e8b0dc63",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "23561324-0735-44d2-b49d-762a4ebad7c9",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a concise, professional PFE internship application email in {{ $('Loop Over Items').item.json.Language }} (110 to 130 words).\n\nApplication Details:\n- Company: {{ $('Loop Over Items').item.json.Company }}\n- Greeting: {{ $('Loop Over Items').item.json.Recruiter_Name }}\n- Target PFE Track: {{ $('Loop Over Items').item.json.Track_Domain }}\n- Offer Context: {{ $('Loop Over Items').item.json.Key_Details }}\n\nMy Profile:\n- Final-year Data Engineering student (Élève Ingénieur Data) at ENSMR (École Nationale Supérieure des Mines de Rabat).\n- Hands-on experience in Python, REST APIs, AI agents & workflow automation (LLMs, n8n, web scraping), SQL/PostgreSQL, Docker, Linux, and CI/CD (Git/GitLab).\n- Available for a 4-to-6-month PFE internship starting February 2027. Mention clearly that my CV is attached and invite them to check my GitHub profile for my projects.\n\nStrict Rules:\n- Write in formal, natural French starting with \"Bonjour {{ $('Loop Over Items').item.json.Recruiter_Name }},\".\n- Do NOT write \"IA & Data Science\" as my degree title—use \"Ingénieur Data\" (or \"Génie Data\").\n- Tailor the body directly to the Offer Context (RPA/scraping/automation, AI agents/workflows, or Python/API/PostgreSQL).\n- End the email with a polite closing followed by this exact signature:\nCordialement,\nOussama Elidrysy\nÉtudiant Ingénieur Data – ENSMR\nhttps://github.com/oussamaelidrysy\n+212 6XX-XXXXXX\n- Output ONLY the email body text. Do not include a subject line, markdown asterisks, or brackets.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        896,
+        176
+      ],
+      "id": "4307106c-bd2a-4938-8f56-86bb4480586d",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "nvidia/nemotron-3.5-lightning:free",
+          "mode": "list",
+          "cachedResultName": "nvidia/nemotron-3.5-lightning:free"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        816,
+        336
+      ],
+      "id": "93a0ac17-b926-45fe-942a-36419996e879",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "iLS810djiq2HcbaX",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 90
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2032,
+        432
+      ],
+      "id": "a076d420-37d7-40cc-b9e5-ba8ffb9c6d72",
+      "name": "Wait",
+      "webhookId": "6459ee23-560e-43d1-9e38-550c9db0c1c9"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/path/to/your/.n8n-files/Oussama_Elidrysy_CV.pdf",
+        "options": {
+          "dataPropertyName": "cv_attachment"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1312,
+        32
+      ],
+      "id": "5d21c9e5-d7c6-4067-983f-5e8239dec277",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/path/to/your/.n8n-files/{{ $('Loop Over Items').first().json.Docx_File }}",
+        "options": {
+          "dataPropertyName": "docx_attachment"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1312,
+        288
+      ],
+      "id": "9807126d-0292-45eb-9f7f-4a40bc73c619",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1584,
+        272
+      ],
+      "id": "7e2b2c95-862f-4a67-86f0-3cb6cf890464",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Loop Over Items').first().json.Email }}",
+        "subject": "={{ $('Loop Over Items').item.json.Required_Subject }}",
+        "message": "={{ $('Basic LLM Chain').item.json.text.replace(/\\n/g, '<br>') }}",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "cv_attachment"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        96
+      ],
+      "id": "4671775a-d2df-4af2-b5b8-1f6b576edadd",
+      "name": "Send a message",
+      "webhookId": "c50b0e84-cf44-4d3a-a8bb-2dd94fdb702d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XPA1js5fKr13ySZb",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        []
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0e1a1784-39eb-49de-91cc-064b340789ea",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cf011c640df620e1523a1adb6f3aac1ecd01b591dff9e3dbf66f1c896d7c89c5"
+  },
+  "nodeGroups": [],
+  "id": "qPLElSCK3nQtflGt",
+  "tags": []
+}
